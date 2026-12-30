@@ -53,7 +53,8 @@ function classify(w,d,s,t,x,y){
  const fri=new Date(d).getUTCDay()==5,work=!fri||clean(w['مواعيد الجمعة - معسكر'])=='جمعة';let e='-',inok=false,outok=false;
  if(x){inok=x<(work?'07:16:00':'06:46:00')||(!work&&x>='13:00:00'&&x<'14:16:00');outok=y>=(work?'15:00:00':'10:30:00');if(x>='13:00:00'&&y<'04:00:00')inok=outok=true;e=(inok?'✔':'✖')+(outok?'✔':'✖')}
  if(s){
-  if(s=='إذن شخصي')return !x?['غياب',e,'red']:e=='✔✖'&&!(work&&y>='13:00:00')?['مراجعة: إذن ببصمة غير مطابقة',e,'warning']:['إذن شخصي بالساب',e,'sap'];
+  if(s=='إذن شخصي')return !x?['غياب',e,'red']:e=='✔✖'&&!(work&&inok&&y>='13:00:00')?['مراجعة: إذن ببصمة غير مطابقة',e,'warning']:['إذن شخصي بالساب',e,'sap'];
+  if(s=='سفر راحة ميدانية'&&!x)return ['سفر بدون بصمة (غياب)',e,'red'];
   if(s=='سفر راحة ميدانية')return x&&inok&&y>='10:00:00'?['سفر راحة ميدانية (ببصمة صحيحة)',e,'sap']:['مراجعة: سفر راحة ميدانية ببصمة غير مطابقة',e,'warning'];
   if(s=='عودة من راحة ميدانية'&&x)return ['عودة (تمت البصمة)',e,'sap'];
   if(s=='غياب بدون إذن مياومة'&&x)return ['تنبيه: حضور فعلي مع غياب بدون إذن مياومة بالساب',e,'warning'];
@@ -70,9 +71,10 @@ function build(staff,sap,ev,days){const out=[],D=[...days].sort();
   const st=n=>{const day=shift(d,n),f=m=>(m.get(w.id)||[]).find(a=>a[0]<=day&&day<=a[1])?.[2];const a=f(sap.ab),t=f(sap.at);return (a=='إذن شخصي'&&t?t:a||t)||''};
   const times=[...(ev.get(w.id+'|'+d)||[])].filter(v=>v>='04:00:00').sort(),x=times[0]||'';let y=times.at(-1)||'';if(x>='13:00:00'){const late=[...(ev.get(w.id+'|'+shift(d,-1))||[])].filter(v=>v<'04:00:00').sort();if(late.length)y=late.at(-1)}
   const [g,e,tag]=classify(w,d,st(0),0,x,y);
+  let G=g,T=tag;const hd=w['تاريخ استلام العمل'];if(!x&&!st(0)&&typeof hd=='number'&&d<iso(hd)){const nofin=!idOf(w['الرقم المالى']||w['الرقم المالي']);G=nofin?'إعادة تشغيل':'';T=nofin?'grey':'pre_hire'}
   const note=clean(w['التحميل'])=='ماموريه وارده'?NW:clean(w['الخوارج'])=='م صادر'?NS:'';
   const hire=w['تاريخ استلام العمل'];
-  out.push([w.id,clean(w['الاسم']),clean(w['المهنة التعاقدية']),dmy(d),x,y,g,note,e,clean(w['المهنة الفعلية']),w['رقم التليفون'],clean(w['المحافظة']),typeof hire=='number'?dmy(iso(hire)):clean(hire),st(0),st(1),st(2),tag])}
+  out.push([w.id,clean(w['الاسم']),clean(w['المهنة التعاقدية']),dmy(d),x,y,G,note,e,clean(w['المهنة الفعلية']),w['رقم التليفون'],clean(w['المحافظة']),typeof hire=='number'?dmy(iso(hire)):clean(hire),st(0),st(1),st(2),T])}
  return out}
 function toBook(XLSX,rows){const ws=XLSX.utils.aoa_to_sheet([HEAD,...rows]);
  const paint=(R,f)=>{for(let c=0;c<HEAD.length;c++){const a=XLSX.utils.encode_cell({r:R,c});if(ws[a]&&!(f.skip===c))ws[a].s=f.s}};
@@ -90,12 +92,12 @@ async function run(XLSX,files){const ev=new Map,days=new Set;let sap,staff,abs;
   if(stat)staff=readStaff(rows);else if(rows[0]?.map(clean).includes('نوع الحضور أو الغياب')){sap=readSap(rows);abs=readAbs(rows)}}
  const miss=[!days.size&&'تقارير البصمة (CSV)',!sap&&'ملف EXPORT',!staff&&'ملف الإحصائية'].filter(Boolean);
  if(miss.length)throw Error('ناقص: '+miss.join('، '));
- const rows=build(staff,sap,ev,days);rows.ot=overtime(staff,rows);Object.assign(rows,absenceRows(staff,sap,ev,days));rows.split=splitRows(staff,abs);rows.mv=moves(rows);return rows}
+ const rows=build(staff,sap,ev,days);rows.ot=overtime(staff,rows);Object.assign(rows,absenceRows(staff,sap,ev,days));rows.split=splitRows(staff,abs);rows.mv=moves(rows);rows.staff=staff;rows.sap=sap;return rows}
 
 const showCfg=()=>{const n=excludedIds().size;cfgmsg.textContent=n?'':'لسه مفيش أرقام مستثناة محفوظة';cfgbox.hidden=n>0;cfgok.hidden=!n;cfgok.firstChild.textContent='✅ الإعدادات محفوظة: '+n+' رقم مستثنى من الغياب.'};cfgedit.onclick=e=>{e.preventDefault();cfgbox.hidden=false};showCfg();
 cfg.onchange=async()=>{try{const t=String(JSON.parse((await cfg.files[0].text()).replace(/^\uFEFF/,'')).excluded_ids||'');try{localStorage.setItem('excluded_ids',t)}catch(e){globalThis.EXCLUDED=t}showCfg()}catch(e){cfgmsg.textContent='الملف ده مش ملف إعدادات صحيح'}};
 go.onclick=async()=>{go.disabled=true;msg.textContent='جاري المعالجة، ممكن تاخد دقيقة…';await new Promise(r=>setTimeout(r,50));
-try{const rows=await run(XLSX,[...f.files]);const data=new Blob([XLSX.write(addAbsence(XLSX,addMoves(XLSX,addOvertime(XLSX,toBook(XLSX,rows),rows.ot),rows.mv),rows),{type:'array',bookType:'xlsx',compression:true})]),filename='مقارنة_البصمة_بالساب.xlsx';
+try{const rows=await run(XLSX,[...f.files]);const data=new Blob([XLSX.write(finalize(XLSX,addAbsence(XLSX,addMoves(XLSX,addOvertime(XLSX,toBook(XLSX,rows),rows.ot),rows.mv),rows),rows),{type:'array',bookType:'xlsx',compression:true})]),filename='مقارنة_البصمة_بالساب.xlsx';
 const save=async()=>{const d=window.claude?await claude.use('downloads'):null;if(d)await d.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}};
 dl.hidden=false;dl.onclick=()=>save().catch(()=>{msg.textContent='التحميل ماتمش، دوس الزرار تاني'});msg.textContent='تم: '+rows.length+' صف مقارنة، و'+rows.ot.length+' إضافي. دوس «تحميل Excel»'}
 catch(e){msg.textContent='خطأ: '+e.message}go.disabled=false}
@@ -104,13 +106,13 @@ function overtime(staff,rows){const W=new Map(staff.map(w=>[w.id,w])),out=[],day
  for(const r of rows){const w=W.get(r[0]),x=r[4],y=r[5];if(!x)continue;
   const fri=new Date(r[3].split('/').reverse().join('-')).getUTCDay()==5,guest=clean(w['التحميل'])=='ماموريه وارده',sap=r[13];
   let h=Math.floor(Number(w['إضافي']));if(clean(w['إضافي'])===''&&guest&&!fri)h=2;
-  if(!(h>0)||clean(w['المستوى']).startsWith('E')||clean(w['التعاقد'])=='كاجوال'||clean(w['الخوارج'])=='م صادر'||(sap&&!/^مأموري/.test(sap))||(fri&&clean(w['حضور'])!='√'))continue;
+  if(!(h>0)||clean(w['المستوى']).startsWith('E')||clean(w['التعاقد'])=='كاجوال'||clean(w['الخوارج'])=='م صادر'||(sap&&!/^مأموري|^عودة|^إذن/.test(sap))||(fri&&clean(w['حضور'])!='√'))continue;
   let from,to;const t=Number(y.slice(0,2)+y.slice(3,5));
   if(x>='13:00'&&x<'15:00'&&y>='01:30'&&y<'04:00'){from='2330';to='0130'}
   else if(x>='04:00'&&x<'08:00'&&y>='15:30'){from='1500';to=String(Math.min(t,(15+h)*100))}
   else continue;
   const d=r[3].replace(/\//g,''),m=w['تاريخ صدور المأمورية'];
-  out.push([r[0],from,to,d,d,'',clean(w['القطاع التابع للعامل']),clean(w['التحميل']),clean(w['المشروع القادم منه']),day(w['تاريخ استلام العمل']),0,clean(w['الخوارج']),clean(w['جهة المأمورية']),typeof m=='number'?day(m):''])}
+  out.push([r[0],from,to,d,d,/^مأموري/.test(sap)?sap:'',clean(w['القطاع التابع للعامل']),clean(w['التحميل']),clean(w['المشروع القادم منه']),day(w['تاريخ استلام العمل']),0,clean(w['الخوارج']),clean(w['جهة المأمورية']),typeof m=='number'?day(m):''])}
  return out}
 function addOvertime(XLSX,wb,rows){const ws=XLSX.utils.aoa_to_sheet([OTH,...rows]);
  OTH.forEach((_,c)=>{ws[XLSX.utils.encode_cell({r:0,c})].s={font:{bold:true},fill:{fgColor:{rgb:'D9E1F2'}}}});
@@ -135,7 +137,7 @@ function absenceRows(staff,sap,ev,days){const D=[...days].sort(),edit=[],add=[],
   const gov=clean(w['المحافظة']),camp=/جمعة|جمعه/.test(clean(w['مواعيد الجمعة - معسكر']));
   const shiftName=clean(w['الوردية']),other=(shiftName&&!shiftName.includes('صباح'))||clean(w['الخوارج']).includes('صادر');
   let type=null,from=null,count=0;
-  const push=(end)=>{if(type!='mod'&&type!='new')return;if(type=='new'&&other)return;const note=[],p=run(w.id,day(from,-1),paid,-1);
+  const push=(end)=>{if(type!='mod'&&type!='new')return;if(type=='new'&&other)return;if(type=='mod'){let all=true;for(let x=from;x<=end;x=day(x,1))all=all&&unpaid(lk(w.id,x));if(all)return}const note=[],p=run(w.id,day(from,-1),paid,-1);
    if(p)note.push('بعد غياب مدفوع الأجر '+fm(...p));
    if(type=='mod'){const on=[];for(let x=from;x<=end;x=day(x,1))if(unpaid(lk(w.id,x)))on.push(x);if(on.length)note.push('داخل على الساب غياب بدون إذن مياومة '+fm(on[0],on.at(-1)))}
    const q=run(w.id,day(end,1),paid,1);if(q)note.push('وبعده غياب مدفوع الأجر '+fm(...q));
@@ -167,7 +169,7 @@ function moves(rows){const ds=[...new Set(rows.map(r=>r[3]))].sort((a,b)=>a.spli
  if(ds.length<2)return out;const [P,D]=ds.slice(-2),next=new Map(rows.filter(r=>r[3]==D).map(r=>[r[0],r]));
  for(const r of rows){if(r[3]!=P)continue;const n=next.get(r[0]);if(!n)continue;const x=r[4],y=r[5],day=P.replace(/\//g,'');
   const back=r[14]=='ايام بدل راحه'&&!r[13]&&x>='12:00';
-  if(back){r[6]='يوم عودة';r[16]='sap';out.awda.push([r[0],r[1],1115,'','',day,day])}
+  if(back){r[6]='يوم عودة';r[16]='white';out.awda.push([r[0],r[1],1115,'','',day,day])}
   if(x&&x<'12:00'&&y<'15:00'&&!r[13]&&r[14]!='ايام بدل راحه'&&n[13]=='ايام بدل راحه'){r[6]='يوم سفر';r[16]='sap';out.safar.push([r[0],r[1],1117,'07:00:00','10:00:00',day,day])}
   if((back||r[13]=='عودة من راحة ميدانية')&&!n[4]){out.after.push([r[0],r[1],P,D,back?'محسوب يوم عودة':'على الساب: عودة من راحة ميدانية',n[13]||'غياب',n[13]||'-']);
    if(back&&!n[13]){n[6]='⚠️ كان عودة من الراحة أمس — غياب';n[16]='warning'}}}
@@ -175,6 +177,26 @@ function moves(rows){const ds=[...new Set(rows.map(r=>r[3]))].sort((a,b)=>a.spli
 function addMoves(XLSX,wb,m){for(const [name,H,data] of [['سفر_1117',MH,m.safar],['عودة_1115',MH,m.awda],['غياب_بعد_العودة',GH,m.after]]){
   const ws=XLSX.utils.aoa_to_sheet([H,...data]);H.forEach((_,c)=>{ws[XLSX.utils.encode_cell({r:0,c})].s={font:{bold:true},fill:{fgColor:{rgb:'D9E1F2'}}}});
   ws['!cols']=H.map(()=>({wch:20}));XLSX.utils.book_append_sheet(wb,ws,name)}return wb}
+function finalize(XLSX,wb,rows){const {staff,sap}=rows,cmp=new Map(rows.map(r=>[r[0]+'|'+r[3].split('/').reverse().join('-'),r]));
+ const ds=[...new Set(rows.map(r=>r[3].split('/').reverse().join('-')))].sort(),first=ds[0],y=+first.slice(0,4),m=+ds.at(-1).slice(5,7),end=new Date(Date.UTC(+ds.at(-1).slice(0,4),m,0)).toISOString().slice(0,10);
+ const all=[];for(let d=first;d<=shift(ds.at(-1),-1);d=shift(d,-1))all.push(d);
+ const sym=r=>{const g=r[6];if(!g)return '';if(g=='يوم عودة')return 'ع';if(g=='يوم سفر')return 'س';if(g=='حضور دفتري')return 'يدوى √';if(g=='إعادة تشغيل')return g;
+  if(/^(منتظم|حضور جمعة|إذن شخصي بالساب|عودة \(|سفر راحة ميدانية \(ببصمة)/.test(g))return '✔';if(/غياب$|^غياب جمعة|تأخير|انصراف|^مراجعة|^تضارب|^تنبيه|^⚠|\(غياب\)/.test(g)&&!/^غياب (بدون|مدفوع)/.test(g))return 'X';return g};
+ const cols=['المهنة الفعلية','المشكلات','المحافظة','التحميل','رقم التليفون','تاريخ استلام العمل','المشروع القادم منه','التصنيف','الخوارج','جهة المأمورية','تاريخ صدور المأمورية'];
+ const H=['رقم العامل','اسم العامل','المهنة التعاقدية',...all,...cols],isDate=['تاريخ استلام العمل','تاريخ صدور المأمورية'];
+ const body=staff.map(w=>{const marks=all.map(d=>{const r=cmp.get(w.id+'|'+d);if(r)return sym(r);const f=mp=>(mp.get(w.id)||[]).find(a=>a[0]<=d&&d<=a[1])?.[2];return f(sap.ab)||f(sap.at)||''});
+  return [w.id,clean(w['الاسم']),clean(w['المهنة التعاقدية']),...marks,...cols.map(c=>c=='المشكلات'?marks.filter(v=>v=='X').length:w[c]??'')]});
+ const ws=XLSX.utils.aoa_to_sheet([['اسم المشروع / مجمع الأسمدة الأزوتية'],[],['','','','كشـــف حضور وانصراف العاملين عن المدة من '+dmy(first)+' الى '+dmy(end)],[],[],[],H,...body]);
+ const center={alignment:{horizontal:'center',vertical:'center'},border:Object.fromEntries(['top','bottom','left','right'].map(k=>[k,{style:'thin'}]))};
+ for(let R=6;R<body.length+7;R++)H.forEach((h,c)=>{const a=XLSX.utils.encode_cell({r:R,c}),o=ws[a];if(!o)return;o.s=R==6?{...center,font:{bold:true,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:'4472C4'}}}:{...center};if(R>6&&isDate.includes(h)&&o.t=='n')o.z='dd/mm/yyyy'});
+ ws.A1.s=ws.D3.s={font:{bold:true,sz:14}};ws['!merges']=[XLSX.utils.decode_range('A1:D1'),XLSX.utils.decode_range('D3:G3')];
+ ws['!cols']=H.map((h,c)=>({wch:c==1?40:c==2?28:c<3?12:16}));
+ XLSX.utils.book_append_sheet(wb,ws,'حضور وانصراف');
+ const order=['حضور وانصراف','مقارنة البصمة بالساب','الاضافي','سفر_1117','عودة_1115','تعديل_غياب_0503','إدخال_غياب_0503','غياب_بعد_العودة','غياب_على_دفعات'];
+ wb.SheetNames=order.filter(n=>wb.Sheets[n]);
+ for(const n of wb.SheetNames.slice(2)){const s=wb.Sheets[n],color=n=='الاضافي'?'4472C4':/بعد|دفعات/.test(n)?'9C5700':'';
+  for(let c=0;c<20;c++){const o=s[XLSX.utils.encode_cell({r:0,c})];if(o)o.s=color?{font:{bold:true,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:color}}}:{font:{bold:true}}}}
+ return wb}
 const SH=['تاريخ','الاسم','رقم تعريف الموظف','إدارة','جدول الموظف','اجازه','دخول','خروج','استثناء','الوقت الرسمي','ساعات الاضافي','إجمالي ساعات العمل','سبب التلوين'];
 const M110='939275110',isVirt=v=>/^8902\d{5}$/.test(v),hm=t=>t?t.slice(0,5):'-';
 function statIds(rows){const hn=v=>clean(v).replace(/ى/g,'ي'),low=v=>hn(v).toLowerCase();

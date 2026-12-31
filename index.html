@@ -180,12 +180,12 @@ function addMoves(XLSX,wb,m){for(const [name,H,data] of [['سفر_1117',MH,m.saf
 function finalize(XLSX,wb,rows){const {staff,sap}=rows,cmp=new Map(rows.map(r=>[r[0]+'|'+r[3].split('/').reverse().join('-'),r]));
  const ds=[...new Set(rows.map(r=>r[3].split('/').reverse().join('-')))].sort(),first=ds[0],y=+first.slice(0,4),m=+ds.at(-1).slice(5,7),end=new Date(Date.UTC(+ds.at(-1).slice(0,4),m,0)).toISOString().slice(0,10);
  const all=[];for(let d=first;d<=shift(ds.at(-1),-1);d=shift(d,-1))all.push(d);
- const sym=r=>{const g=r[6];if(!g)return '';if(g=='يوم عودة')return 'ع';if(g=='يوم سفر')return 'س';if(g=='حضور دفتري')return 'يدوى √';if(g=='إعادة تشغيل')return g;
+ const sym=r=>{const g=r[6];if(!g)return '';if(g=='يوم عودة')return 'ع';if(g=='راحة')return 'ح';if(g=='يوم سفر')return 'س';if(g=='حضور دفتري')return 'يدوى √';if(g=='إعادة تشغيل')return g;
   if(/^(منتظم|حضور جمعة|إذن شخصي بالساب|عودة \(|سفر راحة ميدانية \(ببصمة)/.test(g))return '✔';if(/غياب$|^غياب جمعة|تأخير|انصراف|^مراجعة|^تضارب|^تنبيه|^⚠|\(غياب\)/.test(g)&&!/^غياب (بدون|مدفوع)/.test(g))return 'X';return g};
  const cols=['المهنة الفعلية','المشكلات','المحافظة','التحميل','رقم التليفون','تاريخ استلام العمل','المشروع القادم منه','التصنيف','الخوارج','جهة المأمورية','تاريخ صدور المأمورية'];
  const H=['رقم العامل','اسم العامل','المهنة التعاقدية',...all,...cols],isDate=['تاريخ استلام العمل','تاريخ صدور المأمورية'];
- const body=staff.map(w=>{const marks=all.map(d=>{const r=cmp.get(w.id+'|'+d);if(r)return sym(r);const f=mp=>(mp.get(w.id)||[]).find(a=>a[0]<=d&&d<=a[1])?.[2];return f(sap.ab)||f(sap.at)||''});
-  return [w.id,clean(w['الاسم']),clean(w['المهنة التعاقدية']),...marks,...cols.map(c=>c=='المشكلات'?marks.filter(v=>v=='X').length:w[c]??'')]});
+ const body=staff.map(w=>{const marks=all.map(d=>{const r=cmp.get(w.id+'|'+d);if(r)return sym(r);if(d>ds.at(-1))return '';const f=mp=>(mp.get(w.id)||[]).find(a=>a[0]<=d&&d<=a[1])?.[2];return f(sap.ab)||f(sap.at)||''});
+  return [w.id,w['الاسم']??'',w['المهنة التعاقدية']??'',...marks,...cols.map(c=>c=='المشكلات'?marks.filter(v=>v=='X').length:c=='تاريخ صدور المأمورية'&&typeof w[c]!='number'?'':w[c]??'')]});
  const ws=XLSX.utils.aoa_to_sheet([['اسم المشروع / مجمع الأسمدة الأزوتية'],[],['','','','كشـــف حضور وانصراف العاملين عن المدة من '+dmy(first)+' الى '+dmy(end)],[],[],[],H,...body]);
  const center={alignment:{horizontal:'center',vertical:'center'},border:Object.fromEntries(['top','bottom','left','right'].map(k=>[k,{style:'thin'}]))};
  for(let R=6;R<body.length+7;R++)H.forEach((h,c)=>{const a=XLSX.utils.encode_cell({r:R,c}),o=ws[a];if(!o)return;o.s=R==6?{...center,font:{bold:true,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:'4472C4'}}}:{...center};if(R>6&&isDate.includes(h)&&o.t=='n')o.z='dd/mm/yyyy'});

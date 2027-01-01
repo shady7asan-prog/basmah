@@ -10,11 +10,12 @@ input[type=file]{display:block;box-sizing:border-box;width:100%;border:1px dashe
 main button{background:#1c6b85;color:#fff;border:0;border-radius:8px;font:700 16px Cairo,Arial;padding:10px 26px;margin:18px 0 0 12px;cursor:pointer}main button:disabled{opacity:.6}main{background:#f4f7fb;max-width:none}main section{max-width:780px;margin:auto}nav{background:#fff}h2{color:#1b5069;border-color:#1c6b85}.info{background:#dbe9fb;color:#1565c0}
 .boxes>div{min-width:200px}input[type=file]{background:#f4f7fb}input::file-selector-button{font:14px Cairo,Arial;background:#fff;border:1px solid #cfd3dc;border-radius:8px;padding:6px 14px;margin-inline-end:8px}
 .warn{background:#fbf8dc;color:#8a6d0b;border-radius:8px;padding:12px 20px}table{border-collapse:collapse;width:100%;font-size:14px;margin-top:12px}td,th{border:1px solid #d5d9e2;padding:4px 8px}tbody tr{background:#ffff99}</style></head><body>
-<nav><h3>شادي حسن</h3><h3>🎛️ لوحة التحكم</h3><p>اختر الأداة المطلوبة:</p><label><input type="radio" name="prog" value="1" checked><b>1</b><span>ترتيب البصمة (تلوين الماكينة)</span></label><label><input type="radio" name="prog" value="5"><b>5</b><span>كشف الحضور الشهري (الأسمدة الأزوتية)</span></label><label><input type="radio" name="prog" value="9"><b>9</b><span>مقارنة الحضور مع الساب</span></label></nav><main>
+<nav><h3>شادي حسن</h3><h3>🎛️ لوحة التحكم</h3><p>اختر الأداة المطلوبة:</p><label><input type="radio" name="prog" value="1" checked><b>1</b><span>ترتيب البصمة (تلوين الماكينة)</span></label><label><input type="radio" name="prog" value="5"><b>5</b><span>كشف الحضور الشهري (الأسمدة الأزوتية)</span></label><label><input type="radio" name="prog" value="9"><b>9</b><span>مقارنة الحضور مع الساب</span></label><label><input type="radio" name="prog" value="14"><b>14</b><span>كشف حضور الشهر (آخر موقف)</span></label></nav><main>
 <section id="p1"><h2>🛡️ ترتيب البصمة (3 تقارير في ملف واحد)</h2><div class="info">ارفع تقارير البصمة كلها مرة واحدة (حركة الموظفين + المأموريات + الوردية الليلية) وملف الإحصائية. الماكينة 939275110 مسموحة بس لجروب «خدمية معسكر الأزوتية» وللمياومة بصمة عودة فقط (مفيش أي بصمة قبل 08:00 الصبح). أي حد تاني بصم عليها بيتلوّن أصفر وبيطلع في جدول تحت.</div>
 <div class="boxes"><div>1. ملفات البصمة (ممكن تختار الـ 3 ملفات مع بعض)<input id="sf" type="file" multiple accept=".csv"></div><div>2. ملف الإحصائية (name أو الإحصائية xlsb كاملة)<input id="sn" type="file" accept=".xlsx,.xlsb,.xls"></div></div><button id="sgo">🚀 بدء المعالجة</button><p id="smsg"></p><button id="sdl" hidden>📥 تحميل التقرير</button><div id="stbl"></div></section>
 <section id="p2" hidden><h2>مقارنة البصمة بالساب + الإضافي + الغياب</h2><div class="info">اختار مع بعض: تقارير البصمة CSV، وملف EXPORT، وملف الإحصائية.</div><div class="boxes"><div>كل الملفات<input id="f" type="file" multiple accept=".csv,.xlsx,.xlsb"></div></div><p id="cfgok" hidden><small></small> <a href="#" id="cfgedit">تغيير</a></p><div class="boxes" id="cfgbox"><div>ملف الإعدادات settings_fosfat.json (مرة واحدة بس، بيتحفظ على جهازك)<input id="cfg" type="file" accept=".json"><small id="cfgmsg"></small></div></div><button id="go">بدء المعالجة 🚀</button><p id="msg"></p><button id="dl" hidden>📥 تحميل التقرير</button></section>
 <section id="p4" hidden><h2>مقارنة الحضور مع الساب</h2><div class="info">ارفع ملف EXPORT من الساب وملف «حضور وانصراف» xlsb بتاع نفس اليوم.</div><div class="boxes"><div>1. ملف الساب (EXPORT)<input id="ce" type="file" accept=".xlsx,.xls"></div><div>2. ملف الحضور والانصراف (xlsb)<input id="ca" type="file" accept=".xlsb,.xlsx,.xlsm"></div></div><button id="cgo">🚀 بدء المعالجة</button><p id="cmsg"></p><button id="cdl" hidden>📥 تحميل التقرير</button></section>
+<section id="p5" hidden><h2>كشف حضور وانصراف الشهر</h2><div class="info">اختار مع بعض: كل تقارير بصمة الشهر CSV، وملف الإحصائية، وملف إجازات الساب EXPORT.</div><div class="boxes"><div>كل الملفات<input id="mf" type="file" multiple accept=".csv,.xlsx,.xlsb"></div></div><p>الشهر من يوم 17 لحد يوم 16. سيب التاريخين فاضيين فيتحددوا لوحدهم من آخر يوم بصمة.</p><div class="boxes"><div>من<input id="mfrom" type="date"></div><div>إلى<input id="mto" type="date"></div></div><button id="mgo">🚀 بدء المعالجة</button><p id="mmsg"></p><button id="mdl" hidden>📥 تحميل الكشف</button></section>
 <section id="p3" hidden><h2 id="t3"></h2><div class="info">البرنامج ده مش متاح لسه في النسخة دي.</div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script><script>
 const NW='مأمورية واردة — مالهاش تخويل على الساب (الموقف يدوي في المتابعة)';
@@ -181,15 +182,15 @@ function addMoves(XLSX,wb,m){for(const [name,H,data] of [['سفر_1117',MH,m.saf
   const ws=XLSX.utils.aoa_to_sheet([H,...data]);H.forEach((_,c)=>{ws[XLSX.utils.encode_cell({r:0,c})].s={font:{bold:true},fill:{fgColor:{rgb:'D9E1F2'}}}});
   ws['!cols']=H.map(()=>({wch:20}));XLSX.utils.book_append_sheet(wb,ws,name)}return wb}
 function finalize(XLSX,wb,rows){const {staff,sap}=rows,cmp=new Map(rows.map(r=>[r[0]+'|'+r[3].split('/').reverse().join('-'),r]));
- const ds=[...new Set(rows.map(r=>r[3].split('/').reverse().join('-')))].sort(),first=ds[0],y=+first.slice(0,4),m=+ds.at(-1).slice(5,7),end=new Date(Date.UTC(+ds.at(-1).slice(0,4),m,0)).toISOString().slice(0,10);
- const all=[];for(let d=first;d<=shift(ds.at(-1),-1);d=shift(d,-1))all.push(d);
+ const ds=[...new Set(rows.map(r=>r[3].split('/').reverse().join('-')))].sort(),first=rows.from||ds[0],y=+first.slice(0,4),m=+ds.at(-1).slice(5,7),end0=new Date(Date.UTC(+ds.at(-1).slice(0,4),m,0)).toISOString().slice(0,10);
+ const all=[];for(let d=first;d<=(rows.to||shift(ds.at(-1),-1));d=shift(d,-1))all.push(d);
  const sym=r=>{const g=r[6];if(!g)return '';if(g=='يوم عودة')return 'ع';if(g=='راحة')return 'ح';if(g=='يوم سفر')return 'س';if(g=='حضور دفتري')return 'يدوى √';if(g=='إعادة تشغيل')return g;
   if(/^(منتظم|حضور جمعة|إذن شخصي بالساب|عودة \(|سفر راحة ميدانية \(ببصمة)/.test(g))return '✔';if(/غياب$|^غياب جمعة|تأخير|انصراف|^مراجعة|^تضارب|^تنبيه|^⚠|\(غياب\)/.test(g)&&!/^غياب (بدون|مدفوع)/.test(g))return 'X';return g};
  const cols=['المهنة الفعلية','المشكلات','المحافظة','التحميل','رقم التليفون','تاريخ استلام العمل','المشروع القادم منه','التصنيف','الخوارج','جهة المأمورية','تاريخ صدور المأمورية'];
  const H=['رقم العامل','اسم العامل','المهنة التعاقدية',...all,...cols],isDate=['تاريخ استلام العمل','تاريخ صدور المأمورية'];
- const body=staff.map(w=>{const marks=all.map(d=>{const r=cmp.get(w.id+'|'+d);if(r)return sym(r);if(d>ds.at(-1))return '';const f=mp=>(mp.get(w.id)||[]).find(a=>a[0]<=d&&d<=a[1])?.[2];return f(sap.ab)||f(sap.at)||''});
+ const body=staff.map(w=>{const marks=all.map(d=>{const r=cmp.get(w.id+'|'+d);if(r)return sym(r);if(d>ds.at(-1)&&!rows.to)return '';const f=mp=>(mp.get(w.id)||[]).find(a=>a[0]<=d&&d<=a[1])?.[2];return f(sap.ab)||f(sap.at)||''});
   return [w.id,w['الاسم']??'',w['المهنة التعاقدية']??'',...marks,...cols.map(c=>c=='المشكلات'?marks.filter(v=>v=='X').length:c=='تاريخ صدور المأمورية'&&typeof w[c]!='number'?'':w[c]??'')]});
- const ws=XLSX.utils.aoa_to_sheet([['اسم المشروع / مجمع الأسمدة الأزوتية'],[],['','','','كشـــف حضور وانصراف العاملين عن المدة من '+dmy(first)+' الى '+dmy(end)],[],[],[],H,...body]);
+ const ws=XLSX.utils.aoa_to_sheet([['اسم المشروع / مجمع الأسمدة الأزوتية'],[],['','','','كشـــف حضور وانصراف العاملين عن المدة من '+dmy(first)+' الى '+dmy(all.at(-1))],[],[],[],H,...body]);
  const center={alignment:{horizontal:'center',vertical:'center'},border:Object.fromEntries(['top','bottom','left','right'].map(k=>[k,{style:'thin'}]))};
  for(let R=6;R<body.length+7;R++)H.forEach((h,c)=>{const a=XLSX.utils.encode_cell({r:R,c}),o=ws[a];if(!o)return;o.s=R==6?{...center,font:{bold:true,color:{rgb:'FFFFFF'}},fill:{fgColor:{rgb:'4472C4'}}}:{...center};if(R>6&&isDate.includes(h)&&o.t=='n')o.z='dd/mm/yyyy'});
  ws.A1.s=ws.D3.s={font:{bold:true,sz:14}};ws['!merges']=[XLSX.utils.decode_range('A1:D1'),XLSX.utils.decode_range('D3:G3')];
@@ -246,7 +247,7 @@ function sortBook(XLSX,all){
  ws['!cols']=[12,30,16,30,12,8,10,10,8,12,12,16,45].map(wch=>({wch}));ws['!autofilter']={ref:ws['!ref']};
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Attendance_Colors_Fixed');wb.Workbook={Views:[{RTL:true}]};return wb}
 
-document.querySelectorAll('[name=prog]').forEach(r=>r.onchange=()=>{const v=+r.value,k=v==1?1:v==5?2:v==9?4:3;for(const m of [1,2,3,4])window['p'+m].hidden=m!=k;t3.textContent=r.parentNode.lastChild.textContent});
+document.querySelectorAll('[name=prog]').forEach(r=>r.onchange=()=>{const v=+r.value,k=v==1?1:v==5?2:v==9?4:v==14?5:3;for(const m of [1,2,3,4,5])window['p'+m].hidden=m!=k;t3.textContent=r.parentNode.lastChild.textContent});
 async function saveBook(wb,filename,out){const data=new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx',compression:true})]);
  try{const d=window.claude?await claude.use('downloads'):null;if(d)await d.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}}catch(e){out.textContent='التحميل ماتمش، دوس الزرار تاني'}}
 sgo.onclick=async()=>{sgo.disabled=true;sdl.hidden=true;stbl.textContent='';smsg.className='';smsg.textContent='جاري الترتيب…';
@@ -276,4 +277,21 @@ function cmpBook(XLSX,{A,B}){const wb=XLSX.utils.book_new(),H=['الرقم ال�
 cgo.onclick=async()=>{cgo.disabled=true;cdl.hidden=true;cmsg.textContent='جاري المقارنة، ممكن تاخد دقيقة…';await new Promise(r=>setTimeout(r,50));
 try{if(!ce.files[0]||!ca.files[0])throw Error('ارفع الملفين الأول');const res=await cmpRun(XLSX,ce.files[0],ca.files[0]),wb=cmpBook(XLSX,res);
 cmsg.textContent='تم: '+res.A.length+' صف في التقرير، و'+res.B.length+' صف لعمال مش في شيت الحضور';cdl.hidden=false;cdl.onclick=()=>saveBook(wb,'مقارنة_الحضور_مع_الساب.xlsx',cmsg)}catch(e){cmsg.textContent='خطأ: '+e.message}cgo.disabled=false};
+async function monthRun(XLSX,files,from,to){const ev=new Map,days=new Set;let sap,staff;
+ for(const f of files){
+  if(/\.csv$/i.test(f.name)){addPunches(await f.text(),ev,days);continue}
+  const buf=new Uint8Array(await f.arrayBuffer()),names=XLSX.read(buf,{type:'array',bookSheets:true}).SheetNames,stat=names.includes('البيان العام'),name=stat?'البيان العام':names[0];
+  const ws=XLSX.read(buf,{type:'array',sheets:[name],dense:true,cellFormula:false,cellHTML:false,cellText:false}).Sheets[name],g=XLSX.utils.decode_range(ws['!ref']);g.e.c=Math.min(g.e.c,79);
+  const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:'',range:g});
+  if(stat)staff=readStaff(rows);else if(rows[0]?.map(clean).includes('نوع الحضور أو الغياب'))sap=readSap(rows)}
+ const miss=[!days.size&&'تقارير البصمة (CSV)',!sap&&'ملف EXPORT',!staff&&'ملف الإحصائية'].filter(Boolean);
+ if(miss.length)throw Error('ناقص: '+miss.join('، '));
+ const have=[...days].sort();const last=new Date(have.at(-1)),y=last.getUTCFullYear(),m=last.getUTCMonth()-(last.getUTCDate()<17?1:0),iz=(mm,d)=>new Date(Date.UTC(y,mm,d)).toISOString().slice(0,10);from=from||iz(m,17);to=to||iz(m+1,16);if(from>to)throw Error('تاريخ «من» بعد تاريخ «إلى»');
+ const used=have.filter(d=>d>=from&&d<=to);if(!used.length)throw Error('مفيش بصمة في الفترة دي');
+ const rows=build(staff,sap,ev,new Set(used));moves(rows);rows.staff=staff;rows.sap=sap;rows.from=from;rows.to=to;
+ const missing=[];for(let d=from;d<=used.at(-1);d=shift(d,-1))if(!days.has(d))missing.push(dmy(d));
+ return {rows,missing,last:used.at(-1)}}
+mgo.onclick=async()=>{mgo.disabled=true;mdl.hidden=true;mmsg.textContent='جاري المعالجة، ممكن تاخد كام دقيقة…';await new Promise(r=>setTimeout(r,50));
+try{const r=await monthRun(XLSX,[...mf.files],mfrom.value,mto.value),wb=finalize(XLSX,XLSX.utils.book_new(),r.rows);wb.Workbook={Views:[{RTL:true}]};
+mmsg.textContent='تم. آخر يوم بصمة: '+dmy(r.last)+(r.missing.length?' — خلي بالك: أيام من غير تقرير بصمة: '+r.missing.join('، '):'');mdl.hidden=false;mdl.onclick=()=>saveBook(wb,'كشف_حضور_وانصراف.xlsx',mmsg)}catch(e){mmsg.textContent='خطأ: '+e.message}mgo.disabled=false};
 </script></body></html>

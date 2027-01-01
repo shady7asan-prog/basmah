@@ -189,7 +189,7 @@ function finalize(XLSX,wb,rows){const {staff,sap}=rows,cmp=new Map(rows.map(r=>[
   if(/^(منتظم|حضور جمعة|إذن شخصي بالساب|عودة \(|سفر راحة ميدانية \(ببصمة)/.test(g))return '✔';if(/غياب$|^غياب جمعة|تأخير|انصراف|^مراجعة|^تضارب|^تنبيه|^⚠|\(غياب\)/.test(g)&&!/^غياب (بدون|مدفوع)/.test(g))return 'X';return g};
  const cols=['المهنة الفعلية','المشكلات','المحافظة','التحميل','رقم التليفون','تاريخ استلام العمل','المشروع القادم منه','التصنيف','الخوارج','جهة المأمورية','تاريخ صدور المأمورية'];
  const H=['رقم العامل','اسم العامل','المهنة التعاقدية',...all,...cols],isDate=['تاريخ استلام العمل','تاريخ صدور المأمورية'];
- const body=staff.map(w=>{const marks=all.map(d=>{const r=cmp.get(w.id+'|'+d);if(r)return sym(r);if(d>ds.at(-1)&&!rows.to)return '';const f=mp=>(mp.get(w.id)||[]).find(a=>a[0]<=d&&d<=a[1])?.[2];return f(sap.ab)||f(sap.at)||''});
+ const body=staff.map(w=>{const marks=all.map(d=>{const r=cmp.get(w.id+'|'+d);if(r){const v=sym(r);return rows.monthly&&r[4]&&r[4]==r[5]&&(v=='✔'||v=='X')?'X√':v}if(d>ds.at(-1)&&!rows.to)return '';const f=mp=>(mp.get(w.id)||[]).find(a=>a[0]<=d&&d<=a[1])?.[2];return f(sap.ab)||f(sap.at)||''});
   return [w.id,w['الاسم']??'',w['المهنة التعاقدية']??'',...marks,...cols.map(c=>c=='المشكلات'?marks.filter(v=>v=='X').length:c=='تاريخ صدور المأمورية'&&typeof w[c]!='number'?'':w[c]??'')]});
  const ws=XLSX.utils.aoa_to_sheet([['اسم المشروع / مجمع الأسمدة الأزوتية'],[],['','','','كشـــف حضور وانصراف العاملين عن المدة من '+dmy(first)+' الى '+dmy(all.at(-1))],[],[],[],H,...body]);
  const center={alignment:{horizontal:'center',vertical:'center'},border:Object.fromEntries(['top','bottom','left','right'].map(k=>[k,{style:'thin'}]))};
@@ -295,7 +295,7 @@ async function monthRun(XLSX,files,from,to){const ev=new Map,days=new Set;let sa
  if(miss.length)throw Error('ناقص: '+miss.join('، '));
  const have=[...days].sort();const last=new Date(have.at(-1)),y=last.getUTCFullYear(),m=last.getUTCMonth()-(last.getUTCDate()<17?1:0),iz=(mm,d)=>new Date(Date.UTC(y,mm,d)).toISOString().slice(0,10);from=from||iz(m,17);to=to||iz(m+1,16);if(from>to)throw Error('تاريخ «من» بعد تاريخ «إلى»');
  const used=have.filter(d=>d>=from&&d<=to);if(!used.length)throw Error('مفيش بصمة في الفترة دي');
- const rows=build(staff,sap,ev,new Set(used));moves(rows);rows.staff=staff;rows.sap=sap;rows.from=from;rows.to=to;
+ const rows=build(staff,sap,ev,new Set(used));moves(rows);rows.staff=staff;rows.sap=sap;rows.from=from;rows.to=to;rows.monthly=true;
  const missing=[];for(let d=from;d<=used.at(-1);d=shift(d,-1))if(!days.has(d))missing.push(dmy(d));
  return {rows,missing,last:used.at(-1)}}
 function monthBook(XLSX,rows){const src=XLSX.utils.sheet_to_json(finalize(XLSX,XLSX.utils.book_new(),rows).Sheets['حضور وانصراف'],{header:1,raw:true,defval:''}).slice(7);

@@ -15,7 +15,7 @@ main button{background:#1c6b85;color:#fff;border:0;border-radius:8px;font:700 16
 <div class="boxes"><div>1. ملفات البصمة (ممكن تختار الـ 3 ملفات مع بعض)<input id="sf" type="file" multiple accept=".csv"></div><div>2. ملف الإحصائية (name أو الإحصائية xlsb كاملة)<input id="sn" type="file" accept=".xlsx,.xlsb,.xls"></div></div><button id="sgo">🚀 بدء المعالجة</button><p id="smsg"></p><button id="sdl" hidden>📥 تحميل التقرير</button><div id="stbl"></div></section>
 <section id="p2" hidden><h2>مقارنة البصمة بالساب + الإضافي + الغياب</h2><div class="info">اختار مع بعض: تقارير البصمة CSV، وملف EXPORT، وملف الإحصائية.</div><div class="boxes"><div>كل الملفات<input id="f" type="file" multiple accept=".csv,.xlsx,.xlsb"></div></div><p id="cfgok" hidden><small></small> <a href="#" id="cfgedit">تغيير</a></p><div class="boxes" id="cfgbox"><div>ملف الإعدادات settings_fosfat.json (مرة واحدة بس، بيتحفظ على جهازك)<input id="cfg" type="file" accept=".json"><small id="cfgmsg"></small></div></div><button id="go">بدء المعالجة 🚀</button><p id="msg"></p><button id="dl" hidden>📥 تحميل التقرير</button></section>
 <section id="p4" hidden><h2>مقارنة الحضور مع الساب</h2><div class="info">ارفع ملف EXPORT من الساب وملف «حضور وانصراف» xlsb بتاع نفس اليوم.</div><div class="boxes"><div>1. ملف الساب (EXPORT)<input id="ce" type="file" accept=".xlsx,.xls"></div><div>2. ملف الحضور والانصراف (xlsb)<input id="ca" type="file" accept=".xlsb,.xlsx,.xlsm"></div></div><button id="cgo">🚀 بدء المعالجة</button><p id="cmsg"></p><button id="cdl" hidden>📥 تحميل التقرير</button></section>
-<section id="p5" hidden><h2>كشف حضور وانصراف المدة</h2><div class="info">اختار مع بعض: كل تقارير بصمة الشهر CSV، وملف الإحصائية، وملف إجازات الساب EXPORT.</div><div class="boxes"><div>كل الملفات<input id="mf" type="file" multiple accept=".csv,.xlsx,.xlsb"></div></div><p>الشهر من يوم 17 لحد يوم 16. سيب التاريخين فاضيين فيتحددوا لوحدهم من آخر يوم بصمة.</p><div class="boxes"><div>من<input id="mfrom" type="text" inputmode="numeric" dir="ltr" placeholder="يوم/شهر/سنة" style="display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid #cfd3dc;border-radius:8px;font:15px Cairo,Arial"></div><div>إلى<input id="mto" type="text" inputmode="numeric" dir="ltr" placeholder="يوم/شهر/سنة" style="display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid #cfd3dc;border-radius:8px;font:15px Cairo,Arial"></div></div><button id="mgo">🚀 بدء المعالجة</button><p id="mmsg"></p><button id="mdl" hidden>📥 تحميل الكشف</button></section>
+<section id="p5" hidden><h2>كشف حضور وانصراف المدة</h2><div class="info">اختار مع بعض: بصمة الشهر (CSV أو إكسيل)، وملف الإحصائية، وملف إجازات الساب EXPORT.</div><div class="boxes"><div>كل الملفات<input id="mf" type="file" multiple accept=".csv,.xlsx,.xlsb"></div></div><p>الشهر من يوم 17 لحد يوم 16. سيب التاريخين فاضيين فيتحددوا لوحدهم من آخر يوم بصمة.</p><div class="boxes"><div>من<input id="mfrom" type="text" inputmode="numeric" dir="ltr" placeholder="يوم/شهر/سنة" style="display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid #cfd3dc;border-radius:8px;font:15px Cairo,Arial"></div><div>إلى<input id="mto" type="text" inputmode="numeric" dir="ltr" placeholder="يوم/شهر/سنة" style="display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid #cfd3dc;border-radius:8px;font:15px Cairo,Arial"></div></div><button id="mgo">🚀 بدء المعالجة</button><p id="mmsg"></p><button id="mdl" hidden>📥 تحميل الكشف</button></section>
 <section id="p3" hidden><h2 id="t3"></h2><div class="info">البرنامج ده مش متاح لسه في النسخة دي.</div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script><script>
 const NW='مأمورية واردة — مالهاش تخويل على الساب (الموقف يدوي في المتابعة)';
@@ -91,6 +91,7 @@ async function run(XLSX,files){const ev=new Map,days=new Set;let sap,staff,abs;
   const stat=names.includes('البيان العام'),name=stat?'البيان العام':names[0];
   const ws=XLSX.read(buf,{type:'array',sheets:[name],dense:true,cellFormula:false,cellHTML:false,cellText:false}).Sheets[name],g=XLSX.utils.decode_range(ws['!ref']);g.e.c=Math.min(g.e.c,79);
   const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:'',range:g});
+  const pt=stat?null:punchText(rows);if(pt){addPunches(pt,ev,days);continue}
   if(stat)staff=readStaff(rows);else if(rows[0]?.map(clean).includes('نوع الحضور أو الغياب')){sap=readSap(rows);abs=readAbs(rows)}}
  const miss=[!days.size&&'تقارير البصمة (CSV)',!sap&&'ملف EXPORT',!staff&&'ملف الإحصائية'].filter(Boolean);
  if(miss.length)throw Error('ناقص: '+miss.join('، '));
@@ -277,12 +278,18 @@ function cmpBook(XLSX,{A,B}){const wb=XLSX.utils.book_new(),H=['الرقم ال�
 cgo.onclick=async()=>{cgo.disabled=true;cdl.hidden=true;cmsg.textContent='جاري المقارنة، ممكن تاخد دقيقة…';await new Promise(r=>setTimeout(r,50));
 try{if(!ce.files[0]||!ca.files[0])throw Error('ارفع الملفين الأول');const res=await cmpRun(XLSX,ce.files[0],ca.files[0]),wb=cmpBook(XLSX,res);
 cmsg.textContent='تم: '+res.A.length+' صف في التقرير، و'+res.B.length+' صف لعمال مش في شيت الحضور';cdl.hidden=false;cdl.onclick=()=>saveBook(wb,'مقارنة_الحضور_مع_الساب.xlsx',cmsg)}catch(e){cmsg.textContent='خطأ: '+e.message}cgo.disabled=false};
+function punchText(rows){const h=rows.findIndex(r=>{const c=Array.from(r,clean);return c.includes('رقم العامل')&&c.includes('حركة الدخول')});if(h<0)return null;
+ const H=Array.from(rows[h],clean),two=n=>String(n).padStart(2,'0');
+ const val=(v,i)=>{if(typeof v=='number'){if(H[i]=='التاريخ')return iso(Math.floor(v));if(H[i]=='حركة الدخول'||H[i]=='حركة الخروج'){const s=Math.round((v%1)*86400);return two(Math.floor(s/3600))+':'+two(Math.floor(s/60)%60)+':'+two(s%60)}}
+  const t=String(v??''),m=H[i]=='التاريخ'&&/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(t);return m?m[3]+'-'+two(m[2])+'-'+two(m[1]):t};
+ return [H,...rows.slice(h+1).map(r=>H.map((_,i)=>val(r[i],i)))].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n')}
 async function monthRun(XLSX,files,from,to){const ev=new Map,days=new Set;let sap,staff;
  for(const f of files){
   if(/\.csv$/i.test(f.name)){addPunches(await f.text(),ev,days);continue}
   const buf=new Uint8Array(await f.arrayBuffer()),names=XLSX.read(buf,{type:'array',bookSheets:true}).SheetNames,stat=names.includes('البيان العام'),name=stat?'البيان العام':names[0];
   const ws=XLSX.read(buf,{type:'array',sheets:[name],dense:true,cellFormula:false,cellHTML:false,cellText:false}).Sheets[name],g=XLSX.utils.decode_range(ws['!ref']);g.e.c=Math.min(g.e.c,79);
   const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:'',range:g});
+  const pt=stat?null:punchText(rows);if(pt){addPunches(pt,ev,days);continue}
   if(stat)staff=readStaff(rows);else if(rows[0]?.map(clean).includes('نوع الحضور أو الغياب'))sap=readSap(rows)}
  const miss=[!days.size&&'تقارير البصمة (CSV)',!sap&&'ملف EXPORT',!staff&&'ملف الإحصائية'].filter(Boolean);
  if(miss.length)throw Error('ناقص: '+miss.join('، '));
